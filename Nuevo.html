@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Ciberdefensa: Entrenamiento Esencial</title>
+    <!-- Carga de Tailwind CSS CDN y la fuente Inter -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuración de Tailwind para usar Inter y colores personalizados */
+        :root {
+            /* Define un color de acento neón */
+            --color-neon-blue: #00eaff;
+            --color-neon-green: #39ff14;
+        }
+
+        /* Aplica la fuente Inter y el fondo oscuro a toda la página */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Fondo muy oscuro */
+            color: #e6e6e6; /* Texto claro */
+        }
+
+        .card-bg {
+            background-color: #161b22; /* Fondo de la tarjeta */
+            border: 1px solid #30363d;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-border {
+            border: 2px solid var(--color-neon-blue);
+            box-shadow: 0 0 10px var(--color-neon-blue);
+        }
+
+        /* Estilo para el efecto hover sutil en los botones de opción */
+        .option-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.5);
+        }
+
+        /* Clases de utilidad para el color neón */
+        .text-neon-blue { color: var(--color-neon-blue); }
+        .bg-neon-blue { background-color: var(--color-neon-blue); }
+        .hover\:bg-neon-blue-dark:hover { background-color: #00b3c6; }
+
+        /* Estilo para el email simulado */
+        .email-body {
+            white-space: pre-wrap; /* Mantiene saltos de línea y espacios del JS */
+            font-size: 0.95rem;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'neon-blue': 'var(--color-neon-blue)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-start justify-center">
+
+    <div id="game-container" class="w-full max-w-2xl mx-auto space-y-6">
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-neon-blue tracking-wider mb-8">
+            Misión Ciberdefensa: Entrenamiento Esencial
+        </h1>
+
+        <!-- Score & Progress Display -->
+        <div class="flex justify-between items-center text-lg font-mono p-4 card-bg rounded-xl">
+            <div id="score-display">Puntuación: 0</div>
+            <div id="progress-display">Pregunta 1/7</div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="question-card" class="card-bg p-6 rounded-xl space-y-6">
+            <h2 id="question-title" class="text-xl font-semibold text-green-400"></h2>
+            
+            <!-- Content Area (Phishing Email or Password) -->
+            <div id="content-area" class="min-h-[150px] space-y-4">
+                <!-- El contenido se inyecta aquí -->
+            </div>
+
+            <!-- Options/Buttons -->
+            <div id="options-area" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <!-- Los botones de opción se inyectan aquí -->
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="feedback-message" class="hidden p-4 rounded-lg text-sm transition-all duration-300"></div>
+
+            <!-- Navigation Button -->
+            <button id="next-button" disabled class="w-full py-3 bg-gray-600 rounded-lg font-bold hover:bg-neon-blue-dark transition-all duration-200" onclick="handleNextQuestion()">
+                Siguiente
+            </button>
+        </div>
+
+        <!-- Final Result Screen -->
+        <div id="result-screen" class="hidden card-bg p-8 rounded-xl text-center space-y-6">
+            <h2 class="text-3xl font-bold text-neon-blue">¡Entrenamiento Finalizado!</h2>
+            <p id="final-score-message" class="text-2xl font-mono text-green-400"></p>
+            <p id="final-advice-message" class="text-base"></p>
+            <button class="bg-neon-blue text-gray-900 py-3 px-6 rounded-lg font-bold hover:bg-neon-blue-dark transition-all duration-200" onclick="startGame()">
+                Reiniciar Misión
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Datos del juego: Preguntas de Phishing y Contraseñas
+        const gameData = [
+            // Módulo de Phishing (4 Preguntas)
+            {
+                type: 'phishing',
+                title: 'Detección de Phishing (1/4)',
+                prompt: 'Simulación: ¿Es este email "Phishing" o "Legítimo"?',
+                email: {
+                    from: 'soporte.urgente@seguridad-actualizacion.com',
+                    subject: '¡Su cuenta será suspendida inmediatamente!',
+                    body: 'Estimado usuario,\n\nDetectamos actividad inusual. Haga clic en el siguiente enlace para verificar su identidad y evitar la suspensión de su cuenta en las próximas 2 horas. No responder resultará en el bloqueo permanente de la cuenta.\n\nVERIFICAR AHORA: https://www.miseguridad.net/login',
+                    linkText: 'VERIFICAR AHORA',
+                    isHtml: false
+                },
+                correctAnswer: 'Phishing',
+                options: ['Phishing', 'Legítimo'],
+                explanation: '¡Phishing! **Banderas Rojas:** (1) Dirección del remitente sospechosa o no oficial (`seguridad-actualizacion.com`). (2) Lenguaje que crea un **sentido de urgencia o miedo** ("suspensión inmediata", "bloqueo permanente"). (3) Solicita verificar credenciales o hacer clic sin una razón previa o contextualizada.'
+            },
+            {
+                type: 'phishing',
+                title: 'Detección de Phishing (2/4)',
+                prompt: 'Simulación: ¿Es este email "Phishing" o "Legítimo"?',
+                email: {
+                    from: 'alertas@servicio-banco-oficial.com',
+                    subject: 'Notificación de inicio de sesión desde un nuevo dispositivo',
+                    body: 'Hola [Nombre de Usuario],\n\nHemos detectado un intento de inicio de sesión en su cuenta desde una ubicación y dispositivo no reconocidos. Si usted fue quien inició sesión, ignore este mensaje. Si no fue usted, haga clic en el botón para asegurar su cuenta.',
+                    linkText: 'Asegurar Mi Cuenta',
+                    isHtml: false
+                },
+                correctAnswer: 'Legítimo',
+                options: ['Phishing', 'Legítimo'],
+                explanation: '¡Legítimo! **Señales Verdes:** (1) El tono es informativo, no agresivo. (2) Ofrece una opción de ignorar si la acción es conocida. (3) No pide directamente la contraseña, sino redirige a una acción de seguridad (aunque el enlace debe revisarse, el formato es el estándar de seguridad).'
+            },
+            {
+                type: 'phishing',
+                title: 'Detección de Phishing (3/4)',
+                prompt: 'Simulación: ¿Es este mensaje "Phishing" o "Legítimo"?',
+                email: {
+                    from: 'recursos_humanos@empresa-legitima.net',
+                    subject: 'Actualización de Beneficios - Requerida su acción',
+                    body: 'Estimado Empleado,\n\nSe ha lanzado un nuevo paquete de beneficios. Para confirmar sus opciones, descargue y complete el formulario adjunto (archivo .ZIP) y envíelo por correo a su gerente antes de mañana.',
+                    linkText: 'Descargar Documento',
+                    isHtml: false
+                },
+                correctAnswer: 'Phishing',
+                options: ['Phishing', 'Legítimo'],
+                explanation: '¡Phishing! **Banderas Rojas:** (1) Solicitud de **descargar archivos adjuntos inesperados** o con extensiones riesgosas (.ZIP, .EXE, etc.), incluso si parecen ser de una fuente legítima. (2) El contenido del email es vago (no detalla los "nuevos beneficios").'
+            },
+            {
+                type: 'phishing',
+                title: 'Detección de Phishing (4/4)',
+                prompt: 'Simulación: ¿Es este mensaje "Phishing" o "Legítimo"?',
+                email: {
+                    from: 'newsletter@tienda-favorita.com',
+                    subject: '¡Ganaste un iPhone 15 Pro gratis! ¡Reclama tu premio!',
+                    body: '¡Felicidades! Fuiste seleccionado como el ganador de nuestro sorteo. Para reclamar tu premio, por favor ingresa tus datos personales y de envío en el siguiente enlace.',
+                    linkText: 'Reclamar Premio Aquí',
+                    isHtml: false
+                },
+                correctAnswer: 'Phishing',
+                options: ['Phishing', 'Legítimo'],
+                explanation: '¡Phishing! **Banderas Rojas:** (1) Un premio o regalo que no esperabas. (2) Uso de lenguaje muy emocional y mayúsculas. (3) El enlace solicita **datos personales o financieros** para un premio que es demasiado bueno para ser verdad (típico **"Scam"**).'
+            },
+
+            // Módulo de Contraseñas (3 Preguntas)
+            {
+                type: 'password',
+                title: 'Evaluación de Contraseñas (1/3)',
+                prompt: 'Evalúe la fortaleza de la siguiente contraseña:',
+                password: 'Pa55w0rd!23',
+                correctAnswer: 'Media',
+                options: ['Fuerte', 'Media', 'Débil'],
+                explanation: '**Media.** Contiene mayúsculas, minúsculas, números y un símbolo. Sin embargo, el patrón "Password" con sustituciones comunes (`5` por `s`, `0` por `o`) es fácil de adivinar mediante ataques de diccionario avanzados o fuerza bruta asistida.'
+            },
+            {
+                type: 'password',
+                title: 'Evaluación de Contraseñas (2/3)',
+                prompt: 'Evalúe la fortaleza de la siguiente contraseña:',
+                password: 'MiPerroEsElMejor1',
+                correctAnswer: 'Débil',
+                options: ['Fuerte', 'Media', 'Débil'],
+                explanation: '**Débil.** Es una frase de diccionario simple en español (Mi Perro Es El Mejor) con una longitud decente pero que puede ser fácilmente atacada con una base de datos de frases comunes. El número al final no la hace fuerte. Le falta variedad de símbolos y una longitud superior a 12 caracteres.'
+            },
+            {
+                type: 'password',
+                title: 'Evaluación de Contraseñas (3/3)',
+                prompt: 'Evalúe la fortaleza de la siguiente contraseña:',
+                password: 'L@v4d0r@_Gr4nd3.2025!',
+                correctAnswer: 'Fuerte',
+                options: ['Fuerte', 'Media', 'Débil'],
+                explanation: '**Fuerte.** Es larga (20 caracteres), incluye mayúsculas, minúsculas, números y múltiples símbolos (`@`, `_`, `!`). No se basa en una palabra de diccionario simple y combina varios elementos, lo que la hace muy resistente a la fuerza bruta y a los ataques de diccionario.'
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        
+        // Obtener referencias a elementos del DOM
+        const scoreDisplay = document.getElementById('score-display');
+        const progressDisplay = document.getElementById('progress-display');
+        const questionTitle = document.getElementById('question-title');
+        const contentArea = document.getElementById('content-area');
+        const optionsArea = document.getElementById('options-area');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const nextButton = document.getElementById('next-button');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCard = document.getElementById('question-card');
+        const finalScoreMessage = document.getElementById('final-score-message');
+        const finalAdviceMessage = document.getElementById('final-advice-message');
+
+        /**
+         * Inicia o reinicia el juego.
+         */
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            resultScreen.classList.add('hidden');
+            questionCard.classList.remove('hidden');
+            updateUI();
+            loadQuestion(currentQuestionIndex);
+        }
+
+        /**
+         * Actualiza el contador de puntuación y el progreso.
+         */
+        function updateUI() {
+            scoreDisplay.textContent = `Puntuación: ${score}`;
+            progressDisplay.textContent = `Pregunta ${currentQuestionIndex + 1}/${gameData.length}`;
+            nextButton.disabled = true;
+            nextButton.textContent = "Siguiente";
+            feedbackMessage.classList.add('hidden');
+            feedbackMessage.classList.remove('bg-green-700', 'bg-red-700', 'text-white');
+        }
+
+        /**
+         * Carga la pregunta actual en la interfaz.
+         * @param {number} index - Índice de la pregunta a cargar.
+         */
+        function loadQuestion(index) {
+            const q = gameData[index];
+            questionTitle.textContent = q.title;
+            contentArea.innerHTML = '';
+            optionsArea.innerHTML = '';
+            answered = false;
+            nextButton.disabled = true;
+            nextButton.classList.remove('bg-neon-blue', 'hover:bg-neon-blue-dark');
+            nextButton.classList.add('bg-gray-600');
+            
+            if (q.type === 'phishing') {
+                renderPhishingQuestion(q);
+            } else if (q.type === 'password') {
+                renderPasswordQuestion(q);
+            }
+
+            q.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-button py-3 rounded-lg font-semibold transition duration-200 bg-gray-800 hover:bg-gray-700 border border-gray-700';
+                button.onclick = () => handleAnswer(option, q.correctAnswer, q.explanation);
+                optionsArea.appendChild(button);
+            });
+        }
+
+        /**
+         * Renderiza la simulación de email para preguntas de phishing.
+         * @param {object} q - Objeto de la pregunta.
+         */
+        function renderPhishingQuestion(q) {
+            contentArea.innerHTML = `
+                <p class="text-sm italic text-gray-400 mb-2">${q.prompt}</p>
+                <div class="card-bg p-4 rounded-xl border-t-4 border-yellow-500 space-y-3">
+                    <p><strong>De:</strong> <span class="text-red-400">${q.email.from}</span></p>
+                    <p><strong>Asunto:</strong> <span class="font-bold">${q.email.subject}</span></p>
+                    <hr class="border-gray-700">
+                    <div class="email-body text-gray-300">
+                        ${q.email.body}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renderiza el campo de contraseña para preguntas de evaluación.
+         * @param {object} q - Objeto de la pregunta.
+         */
+        function renderPasswordQuestion(q) {
+            contentArea.innerHTML = `
+                <p class="text-base mb-4">${q.prompt}</p>
+                <div class="flex justify-center items-center h-24">
+                    <div class="text-2xl sm:text-3xl font-mono p-4 bg-gray-800 rounded-lg neon-border text-green-400">
+                        ${q.password}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Maneja la respuesta del usuario.
+         * @param {string} selectedOption - Opción seleccionada por el usuario.
+         * @param {string} correctAnswer - Respuesta correcta.
+         * @param {string} explanation - Explicación detallada.
+         */
+        function handleAnswer(selectedOption, correctAnswer, explanation) {
+            if (answered) return;
+
+            answered = true;
+            const isCorrect = selectedOption === correctAnswer;
+            const buttons = optionsArea.querySelectorAll('button');
+
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === selectedOption) {
+                    // Resalta la opción seleccionada
+                    button.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                    button.classList.add(isCorrect ? 'bg-green-600' : 'bg-red-600', 'neon-border');
+                } else if (button.textContent === correctAnswer) {
+                    // Resalta la respuesta correcta
+                    button.classList.add('bg-green-700', 'border-green-500');
+                }
+                button.classList.remove('border-gray-700');
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackMessage.classList.remove('bg-red-700');
+                feedbackMessage.classList.add('bg-green-700', 'text-white', 'neon-border');
+                feedbackMessage.innerHTML = `<span class="font-bold">¡Correcto!</span> ${explanation}`;
+            } else {
+                feedbackMessage.classList.remove('bg-green-700');
+                feedbackMessage.classList.add('bg-red-700', 'text-white', 'neon-border');
+                feedbackMessage.innerHTML = `<span class="font-bold">¡Incorrecto!</span> La respuesta correcta era: <span class="font-bold text-yellow-300">${correctAnswer}</span>. <br><br> ${explanation}`;
+            }
+            
+            feedbackMessage.classList.remove('hidden');
+            nextButton.disabled = false;
+            nextButton.classList.remove('bg-gray-600');
+            nextButton.classList.add('bg-neon-blue', 'hover:bg-neon-blue-dark');
+            updateUI(); // Actualiza el score
+        }
+
+        /**
+         * Avanza a la siguiente pregunta o finaliza el juego.
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < gameData.length) {
+                loadQuestion(currentQuestionIndex);
+                updateUI();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        /**
+         * Muestra la pantalla de resultados finales.
+         */
+        function showResultScreen() {
+            questionCard.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const totalQuestions = gameData.length;
+            const percentage = (score / totalQuestions) * 100;
+
+            finalScoreMessage.textContent = `Obtuviste ${score} de ${totalQuestions} puntos. (${percentage.toFixed(0)}%)`;
+
+            let advice = '';
+            if (percentage === 100) {
+                advice = '¡Asombroso! Eres un verdadero campeón en ciberdefensa. Mantente siempre alerta.';
+            } else if (percentage >= 70) {
+                advice = '¡Buen trabajo! Tienes una sólida base en ciberseguridad. Revisa las explicaciones de los errores para mejorar aún más.';
+            } else {
+                advice = 'Hay margen de mejora. Repasar los módulos de Phishing y Contraseñas te ayudará a reconocer mejor las amenazas en la vida real. ¡No te rindas!';
+            }
+
+            finalAdviceMessage.textContent = advice;
+        }
+
+        // Iniciar el juego al cargar la página
+        window.onload = startGame;
+
+    </script>
+</body>
+</html>
