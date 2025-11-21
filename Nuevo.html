@@ -212,30 +212,55 @@
         let score = 0;
         let answered = false;
         
-        // Obtener referencias a elementos del DOM
-        const scoreDisplay = document.getElementById('score-display');
-        const progressDisplay = document.getElementById('progress-display');
-        const questionTitle = document.getElementById('question-title');
-        const contentArea = document.getElementById('content-area');
-        const optionsArea = document.getElementById('options-area');
-        const feedbackMessage = document.getElementById('feedback-message');
-        const nextButton = document.getElementById('next-button');
-        const resultScreen = document.getElementById('result-screen');
-        const questionCard = document.getElementById('question-card');
-        const finalScoreMessage = document.getElementById('final-score-message');
-        const finalAdviceMessage = document.getElementById('final-advice-message');
+        // Declara las referencias al DOM como variables globales (let)
+        // Se inicializarán dentro de startGame() para asegurar que el DOM esté listo.
+        let scoreDisplay, progressDisplay, questionTitle, contentArea, optionsArea;
+        let feedbackMessage, nextButton, resultScreen, questionCard;
+        let finalScoreMessage, finalAdviceMessage;
 
         /**
          * Inicia o reinicia el juego.
          */
         function startGame() {
-            currentQuestionIndex = 0;
-            score = 0;
-            answered = false;
-            resultScreen.classList.add('hidden');
-            questionCard.classList.remove('hidden');
-            updateUI();
-            loadQuestion(currentQuestionIndex);
+            // **CORRECCIÓN CLAVE:** Obtener las referencias al DOM aquí, 
+            // asegurando que se ejecuten después de que window.onload se active.
+            try {
+                scoreDisplay = document.getElementById('score-display');
+                progressDisplay = document.getElementById('progress-display');
+                questionTitle = document.getElementById('question-title');
+                contentArea = document.getElementById('content-area');
+                optionsArea = document.getElementById('options-area');
+                feedbackMessage = document.getElementById('feedback-message');
+                nextButton = document.getElementById('next-button');
+                resultScreen = document.getElementById('result-screen');
+                questionCard = document.getElementById('question-card');
+                finalScoreMessage = document.getElementById('final-score-message');
+                finalAdviceMessage = document.getElementById('final-advice-message');
+                
+                // Si alguna referencia es null, lanza un error para depuración
+                if (!scoreDisplay || !nextButton) {
+                    throw new Error("Game initialization error: Could not find all necessary DOM elements.");
+                }
+
+                // Lógica de inicio del juego
+                currentQuestionIndex = 0;
+                score = 0;
+                answered = false;
+                resultScreen.classList.add('hidden');
+                questionCard.classList.remove('hidden');
+                updateUI();
+                loadQuestion(currentQuestionIndex);
+
+            } catch (error) {
+                // Mensaje amigable al usuario en caso de error
+                console.error("Fallo grave en la inicialización del juego:", error);
+                if(document.getElementById('game-container')) {
+                    document.getElementById('game-container').innerHTML = `<div class="p-8 bg-red-800 text-white rounded-lg text-center">
+                        <p class="text-xl font-bold">¡Error de carga!</p>
+                        <p>No se pudo iniciar el juego. Por favor, revisa la consola del navegador para detalles técnicos.</p>
+                    </div>`;
+                }
+            }
         }
 
         /**
